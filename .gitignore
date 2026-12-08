@@ -11,3 +11,5 @@ android-sdk-local/
 android/keystore.properties
 android/*.keystore
 android/*.jks
+android/*.dpapi
+*.aab
