@@ -27,7 +27,7 @@ jobs:
           npx --no-install cap sync android
           sed -i -e 's/compileSdkVersion = 35/compileSdkVersion = 36/' -e 's/targetSdkVersion = 35/targetSdkVersion = 36/' android/variables.gradle
           sed -i 's/com.android.tools.build:gradle:8.7.2/com.android.tools.build:gradle:8.10.1/' android/build.gradle
-          sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0'
       - name: Build unsigned release
         working-directory: android
         run: |
