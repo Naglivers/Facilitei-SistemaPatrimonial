@@ -1,0 +1,41 @@
+name: Facilitei Android Bundle
+on:
+  push:
+    branches: [build/play-store-1.0]
+permissions:
+  contents: read
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Prepare Capacitor and Android 16
+        run: |
+          npm ci --ignore-scripts --omit=dev --no-audit --no-fund
+          mkdir -p www
+          cp -r assets index.html app.js billing.js config.public.js mobile.css mobile.js responsive.css responsive.js styles.css theme.js www/
+          npx --no-install cap sync android
+          sed -i -e 's/compileSdkVersion = 35/compileSdkVersion = 36/' -e 's/targetSdkVersion = 35/targetSdkVersion = 36/' android/variables.gradle
+          sed -i 's/com.android.tools.build:gradle:8.7.2/com.android.tools.build:gradle:8.10.1/' android/build.gradle
+          sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - name: Build unsigned release
+        working-directory: android
+        run: |
+          bash gradlew --no-daemon :app:bundleRelease
+          sha256sum app/build/outputs/bundle/release/app-release.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Facilitei-unsigned
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 1
